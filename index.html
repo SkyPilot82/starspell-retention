@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STARSPELL — Retention Ideas, Visualized</title>
+<style>
+  :root {
+    --night: #0a0d1c; --panel: #11162e; --panel2: #151b38; --hairline: #2a3355;
+    --gold: #d7b45c; --gold-bright: #ffe9a8; --gold-dim: #c9b676;
+    --ink: #e8e0c8; --ink-dim: #a89f85; --ink-faint: #8a94c4;
+    --rare: #6fa8ff; --green: #7ec96f; --red: #e66a6a; --amber: #ffc94d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--night); color: var(--ink); font-family: Georgia, 'Iowan Old Style', serif; line-height: 1.5; padding-bottom: 90px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 18px; }
+  header { text-align: center; padding: 54px 18px 30px; background: linear-gradient(180deg, #1a1440, #221a4e 30%, #0a0d1c); border-bottom: 1px solid var(--hairline); }
+  header .kicker { color: var(--ink-faint); font-style: italic; letter-spacing: 2px; font-size: 13px; }
+  h1 { font-size: 38px; letter-spacing: 6px; margin: 10px 0 6px; color: var(--gold-bright); text-shadow: 0 0 24px rgba(215,180,92,.45), 0 2px 0 #6b5a23; }
+  header .sub { color: var(--ink-dim); font-style: italic; font-size: 16px; }
+  header .stamp { margin-top: 12px; font-size: 12px; color: var(--ink-faint); letter-spacing: 1px; }
+  .loop-h { color: var(--ink-faint); letter-spacing: 4px; font-size: 13px; text-align: center; margin: 58px 0 -8px; font-family: ui-monospace, Menlo, monospace; }
+  section { margin: 30px 0 46px; }
+  .idea { display: flex; gap: 26px; align-items: flex-start; flex-wrap: wrap; }
+  .idea .txt { flex: 1 1 320px; padding-top: 8px; }
+  .idea h2 { color: var(--gold); font-size: 21px; letter-spacing: 1px; margin-bottom: 2px; }
+  .idea h2 .star { color: var(--gold-bright); text-shadow: 0 0 10px rgba(255,233,168,.8); }
+  .idea .meta { font-size: 11.5px; letter-spacing: 1.5px; color: var(--ink-faint); font-family: ui-monospace, Menlo, monospace; margin-bottom: 10px; }
+  .idea .meta b { color: var(--green); font-weight: normal; }
+  .idea p { color: var(--ink-dim); font-size: 14.5px; margin: 8px 0; }
+  .idea p strong { color: var(--ink); }
+  /* ---------- the phone mock ---------- */
+  .phone { flex: 0 0 320px; width: 320px; background: #05070f; border: 2px solid #2c3358; border-radius: 30px; padding: 14px 12px 18px; box-shadow: 0 14px 44px rgba(0,0,0,.55), 0 0 30px rgba(111,168,255,.05); position: relative; }
+  .phone::before { content: ''; display: block; width: 90px; height: 5px; border-radius: 3px; background: #1c2244; margin: 0 auto 10px; }
+  .screen { background: linear-gradient(180deg, #131034 0%, #1a1443 34%, #0e1128 78%, #0a0d1c 100%); border-radius: 18px; padding: 18px 14px 20px; min-height: 330px; overflow: hidden; position: relative; }
+  .screen.batt { background: linear-gradient(180deg, #0b0e22, #0a0d1c 70%); }
+  .st { text-align: center; }
+  .gold-title { color: var(--gold-bright); letter-spacing: 3px; font-weight: bold; text-shadow: 0 0 14px rgba(215,180,92,.55), 0 1px 0 #6b5a23; }
+  .sub-i { color: var(--ink-faint); font-style: italic; font-size: 12px; }
+  .chipbar { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .chip { background: #171c3c; border: 1px solid #3a3f66; border-radius: 20px; padding: 3px 12px; font-size: 11.5px; color: var(--gold-bright); }
+  .panelbox { background: rgba(17,22,46,.92); border: 1.5px solid var(--gold); border-radius: 14px; padding: 14px; margin: 10px 0; box-shadow: 0 0 22px rgba(215,180,92,.12); }
+  .rule { height: 1px; background: linear-gradient(90deg, transparent, #3a3f66, transparent); margin: 10px 0; }
+  .btn { display: block; text-align: center; background: linear-gradient(180deg, #232848, #171b38); border: 1.5px solid var(--gold-dim); border-radius: 12px; padding: 9px 0 7px; color: var(--ink); letter-spacing: 2px; font-weight: bold; font-size: 13px; margin: 8px 0; }
+  .btn .bsub { display: block; font-weight: normal; font-style: italic; letter-spacing: 0; font-size: 10.5px; color: var(--ink-faint); }
+  .caption { text-align: center; font-size: 11.5px; color: var(--ink-faint); font-style: italic; margin-top: 10px; }
+  /* streak flame */
+  .lantern { text-align: center; margin: 6px 0 2px; }
+  .lantern .fl { font-size: 44px; filter: drop-shadow(0 0 14px rgba(255,180,80,.8)); }
+  .nights { display: flex; gap: 5px; justify-content: center; margin: 10px 0 4px; }
+  .n7 { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #3a3f66; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #4a5182; }
+  .n7.lit { background: radial-gradient(circle at 35% 30%, #ffe9a8, #d7b45c 65%, #8a6f2e); color: #241c05; border-color: var(--gold-bright); box-shadow: 0 0 10px rgba(255,220,130,.5); }
+  .n7.grace { border-style: dashed; border-color: var(--rare); color: var(--rare); }
+  .mstone { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-faint); font-family: ui-monospace, Menlo, monospace; margin-top: 6px; }
+  /* share bubble */
+  .imsg { background: #0d1117; border-radius: 18px; padding: 14px; }
+  .bubble { background: #1f6feb; background: linear-gradient(180deg,#2f7bef,#1e66d9); color: #fff; border-radius: 18px 18px 4px 18px; padding: 10px 14px; margin-left: 34px; font-family: -apple-system, 'Helvetica Neue', sans-serif; font-size: 13.5px; line-height: 1.45; }
+  .bubble .grid { font-size: 15px; letter-spacing: 2px; line-height: 1.35; }
+  .reply { background: #26262b; color: #eee; border-radius: 18px 18px 18px 4px; padding: 8px 14px; margin: 8px 34px 0 0; font-family: -apple-system, sans-serif; font-size: 13px; width: fit-content; }
+  /* sigil unlock */
+  .medal { width: 84px; height: 84px; margin: 8px auto; border-radius: 50%; border: 2px solid var(--rare); display: flex; align-items: center; justify-content: center; font-size: 40px; color: #d4e4ff; background: radial-gradient(circle at 50% 40%, #1c2b55, #10162e 70%); box-shadow: 0 0 34px rgba(111,168,255,.55); }
+  .lockrow { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+  .lock { width: 54px; text-align: center; }
+  .lock .s { width: 44px; height: 44px; margin: 0 auto 4px; border-radius: 50%; border: 1px solid #3a3f66; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #333a63; background: #0d1128; }
+  .lock .p { height: 4px; border-radius: 2px; background: #1d2342; overflow: hidden; }
+  .lock .p i { display: block; height: 100%; background: var(--gold); }
+  .lock small { font-size: 8.5px; color: var(--ink-faint); letter-spacing: .5px; }
+  /* defeat margin */
+  .hpline { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .hpbar { flex: 1; height: 10px; border-radius: 5px; background: #241021; border: 1px solid #4a2438; overflow: hidden; }
+  .hpbar i { display: block; height: 100%; width: 6%; background: linear-gradient(90deg,#e66a6a,#ff9a8a); }
+  .bigmiss { text-align: center; font-size: 15px; color: var(--ink); margin: 10px 0; }
+  .bigmiss b { color: var(--amber); }
+  /* bestiary */
+  .bgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .bcard { background: #10152e; border: 1px solid #2a3355; border-radius: 10px; padding: 8px 4px 6px; text-align: center; }
+  .bcard.lit { border-color: var(--gold-dim); box-shadow: 0 0 12px rgba(215,180,92,.15); }
+  .bcard .cons { font-size: 20px; height: 28px; }
+  .bcard.lit .cons { filter: drop-shadow(0 0 6px rgba(255,233,168,.8)); }
+  .bcard.dark .cons { filter: grayscale(1) brightness(.4); }
+  .bcard .nm { font-size: 9px; letter-spacing: 1px; color: var(--gold-dim); }
+  .bcard.dark .nm { color: #3a4066; }
+  .bcard .kc { font-size: 8.5px; color: var(--ink-faint); font-family: ui-monospace, Menlo, monospace; }
+  /* zodiac wheel */
+  .wheelbox { text-align: center; }
+  /* ladder */
+  .tier { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; margin: 5px 0; background: #10152e; border: 1px solid #232a4e; }
+  .tier.you { border-color: var(--gold); background: linear-gradient(90deg, #1c1c3f, #171b38); box-shadow: 0 0 16px rgba(215,180,92,.18); }
+  .tier .g { font-size: 18px; width: 26px; text-align: center; }
+  .tier .tn { flex: 1; font-size: 12.5px; letter-spacing: 1.5px; color: var(--ink); }
+  .tier .tr { font-size: 10.5px; color: var(--ink-faint); font-family: ui-monospace, Menlo, monospace; }
+  .tier.dim .tn, .tier.dim .g { color: #4a5182; filter: grayscale(.6); }
+  .promo { text-align: center; background: linear-gradient(180deg, #2a2408, #1c1a10); border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px; margin-top: 10px; }
+  /* challenge */
+  .chcard { background: linear-gradient(180deg,#1a1443,#10142e); border: 1.5px solid var(--rare); border-radius: 14px; padding: 14px; text-align: center; box-shadow: 0 0 24px rgba(111,168,255,.18); }
+  /* notifications */
+  .lockscr { background: linear-gradient(180deg, #24204a, #131532 60%, #0c0e24); border-radius: 18px; padding: 26px 10px 20px; }
+  .clock { text-align: center; color: #e8e6f5; font-family: -apple-system, sans-serif; }
+  .clock .t { font-size: 44px; font-weight: 200; }
+  .clock .d { font-size: 13px; opacity: .8; }
+  .notif { background: rgba(40,42,60,.78); backdrop-filter: blur(6px); border-radius: 14px; padding: 10px 12px; margin: 10px 4px; display: flex; gap: 10px; font-family: -apple-system, 'Helvetica Neue', sans-serif; }
+  .notif .icon { flex: 0 0 34px; height: 34px; border-radius: 8px; background: radial-gradient(circle at 40% 30%, #2a2560, #14102e); border: 1px solid #4a4483; display: flex; align-items: center; justify-content: center; color: var(--gold-bright); font-size: 17px; }
+  .notif .nb { flex: 1; }
+  .notif .nt { color: #fff; font-size: 12.5px; font-weight: 600; }
+  .notif .nx { color: #cfd0e2; font-size: 12px; line-height: 1.35; }
+  .notif .when { color: #9a9cb5; font-size: 10px; text-align: right; }
+  footer { text-align: center; margin-top: 70px; color: #39406b; font-size: 12px; font-style: italic; }
+  .tldr { background: linear-gradient(180deg, #1b1c3d, #14173a); border: 1px solid var(--gold); border-radius: 14px; padding: 20px 24px; margin: 34px 0 6px; }
+  .tldr h3 { color: var(--gold-bright); letter-spacing: 2px; font-size: 14px; margin-bottom: 8px; }
+  .tldr p { color: var(--ink-dim); font-size: 14.5px; }
+  .tldr b { color: var(--gold-bright); }
+  @media (max-width: 730px) { .idea { flex-direction: column; } .phone { align-self: center; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">CORKSCREW GAMES · INTERNAL</div>
+  <h1>STARSPELL</h1>
+  <div class="sub">ten retention ideas — each one drawn, not described</div>
+  <div class="stamp">for Wyatt's review · 2026-08-20 · mockups only, nothing here is built</div>
+</header>
+
+<div class="wrap">
+
+  <div class="tldr">
+    <h3>✦ HOW TO READ THIS</h3>
+    <p>Each idea comes with a mock of the actual screen a player would see, drawn in the game's own dress. The <b>★ starred three</b> are my recommended first builds: streak + share card make the <b>daily habit</b>, the sigil drip makes <b>losing feel like progress</b>. Effort tags are honest; "IN THE CODE" means the plumbing already exists.</p>
+  </div>
+
+  <div class="loop-h">— THE DAILY LOOP · come back every single night —</div>
+
+  <section class="idea">
+    <div class="txt">
+      <h2><span class="star">★</span> 1 · The Streak Lantern</h2>
+      <div class="meta">EFFORT S · <b>DAY-KEY ALREADY IN THE CODE</b></div>
+      <p>Every consecutive Daily Hunt feeds a lantern that hangs beside the daily chip on the meadow. It burns brighter with the streak; milestones at 7 / 30 / 100 nights award flair by your name. The Wordle lesson: people don't protect a game, they protect <strong>a number they built</strong>.</p>
+      <p><strong>The mercy rule:</strong> one dashed "grace night" absorbs a missed day, and playing five more nights re-earns it. A broken streak is the #1 quiet-uninstall moment — we sell the streak, we also sell the safety net (for play, not money).</p>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="chipbar"><span class="chip">☀ 5:04:37</span><span class="chip">✦ Winter Lantern</span></div>
+      <div class="panelbox st">
+        <div class="lantern"><span class="fl">🔥</span></div>
+        <div class="gold-title" style="font-size:19px;">NIGHT 14</div>
+        <div class="sub-i">the lantern has burned two weeks unbroken</div>
+        <div class="nights">
+          <span class="n7 lit">✓</span><span class="n7 lit">✓</span><span class="n7 lit">✓</span>
+          <span class="n7 lit">✓</span><span class="n7 grace">◌</span><span class="n7 lit">✓</span><span class="n7 lit">✓</span>
+        </div>
+        <div class="sub-i" style="color:#6fa8ff;">◌ grace night held — re-earned in 3 more hunts</div>
+        <div class="rule"></div>
+        <div class="mstone"><span>7 ✓ ember</span><span style="color:var(--gold-bright)">30 → lantern flair</span><span>100 → comet</span></div>
+      </div>
+      <a class="btn">☀ TONIGHT'S HUNT<span class="bsub">keep the flame · 5:04:37 left</span></a>
+      <div class="caption">the meadow, with the lantern living beside the daily chip</div>
+    </div></div>
+  </section>
+
+  <section class="idea">
+    <div class="txt">
+      <h2><span class="star">★</span> 2 · The Share Card</h2>
+      <div class="meta">EFFORT S · <b>SHARE TEXT ALREADY SHIPS — THIS UPGRADES IT</b></div>
+      <p>The daily's share button already copies plain text. Upgrade it to a <strong>spoiler-free emoji sky</strong>: beasts as stars (felled ✶, survived 🌑), finest word shown as tile-count only, streak flame at the end. Recipients can't read the answers — they can only wonder if they'd do better. That wonder is tomorrow's player.</p>
+      <p>Every group chat it lands in is unpaid advertising with a built-in <strong>daily appointment</strong>. This is string formatting — an afternoon of work.</p>
+    </div>
+    <div class="phone"><div class="screen batt" style="padding:10px;">
+      <div class="imsg">
+        <div class="bubble">
+          STARSPELL Daily · Aug 20<br>
+          <span class="grid">✶ ✶ ✶ ✶ 🌑<br>🟨🟨🟨🟨🟨🟨🟨</span><br>
+          719 pts · finest word: 7 tiles<br>
+          🔥 14-night streak<br>
+          <span style="opacity:.85">drbango.com/beta3/?daily=1</span>
+        </div>
+        <div class="reply">ok the 7-tile word is haunting me</div>
+        <div class="reply">what was it??</div>
+        <div class="bubble" style="margin-top:8px;">play it and see 😌</div>
+      </div>
+      <div class="caption">the card as it lands in a group chat — answers hidden, curiosity loaded</div>
+    </div></div>
+  </section>
+
+  <section class="idea">
+    <div class="txt">
+      <h2>3 · Tomorrow, Teased</h2>
+      <div class="meta">EFFORT S · END SCREEN ALREADY SHOWS THE CLOCK</div>
+      <p>The end screen counts down to the next daily — but a countdown to a <strong>mystery</strong> is weaker than a countdown to a <strong>promise</strong>. Name tomorrow's beast, or the weekend's twist ("double-length hunt", "the Star Eater walks early"). Known-tomorrow beats unknown-tomorrow in every notification study ever run.</p>
+    </div>
+    <div class="phone"><div class="screen batt st">
+      <div class="gold-title" style="font-size:20px; margin-top:8px;">THE SKY IS QUIET</div>
+      <div class="sub-i">every star-beast has fallen · the night is yours</div>
+      <div class="panelbox" style="margin-top:16px;">
+        <div class="sub-i" style="letter-spacing:2px; font-style:normal; font-size:10px; color:var(--gold-dim);">TOMORROW'S SKY</div>
+        <div style="font-size:15px; color:var(--ink); margin:6px 0 2px;">🌊 SERPENS returns — <i>the Tide Serpent</i></div>
+        <div class="sub-i">and Saturday: the double-length hunt</div>
+        <div class="rule"></div>
+        <div style="font-size:13px; color:var(--gold-bright);">☀ next hunt in 5:04:37 · 🔥 streak at 14</div>
+      </div>
+      <a class="btn">NEW RUN</a>
+      <div class="caption">the end screen selling the next appointment</div>
+    </div></div>
+  </section>
+
+  <div class="loop-h">— THE RUN LOOP · "one more run" —</div>
+
+  <section class="idea">
+    <div class="txt">
+      <h2><span class="star">★</span> 4 · The Sigil Drip</h2>
+      <div class="meta">EFFORT M · SIGILS + RARITY DRESS ALREADY IN THE CODE</div>
+      <p>All 24 sigils sit in the pool from minute one. Instead: <strong>start with 12, discover the rest by playing</strong> — each locked sigil shows a silhouette and a condition, every run advances something even in defeat, and a discovery interrupts play with a full forge ceremony. This is Balatro's engine: the run you just lost still <strong>moved a bar</strong>.</p>
+      <p>The pick screens get richer for months of play, and the pool's growth is itself the tutorial — twelve sigils is learnable, twenty-four is discoverable.</p>
+    </div>
+    <div class="phone"><div class="screen batt st">
+      <div class="sub-i" style="letter-spacing:3px; font-style:normal; color:var(--gold-dim); margin-top:6px;">✦ SIGIL DISCOVERED ✦</div>
+      <div class="medal">⚡</div>
+      <div class="gold-title" style="font-size:18px;">STORMBINDER</div>
+      <div style="font-size:11px; letter-spacing:2px; color:#9fc8ff;">✦ RARE ✦</div>
+      <div class="sub-i" style="margin:6px 14px;">Words of 6+ letters strike twice.<br>Now appearing in your skies.</div>
+      <div class="rule"></div>
+      <div class="sub-i" style="font-style:normal; font-size:10px; letter-spacing:1.5px; color:var(--ink-faint);">STILL SLEEPING</div>
+      <div class="lockrow">
+        <div class="lock"><div class="s">?</div><div class="p"><i style="width:70%"></i></div><small>fell 10 fire beasts</small></div>
+        <div class="lock"><div class="s">?</div><div class="p"><i style="width:30%"></i></div><small>weave a 9-tile word</small></div>
+        <div class="lock"><div class="s">?</div><div class="p"><i style="width:85%"></i></div><small>win without SCRY</small></div>
+      </div>
+      <div class="caption">the forge moment — and the next three bars still moving</div>
+    </div></div>
+  </section>
+
+  <section class="idea">
+    <div class="txt">
+      <h2>5 · The Defeat That Names Its Margin</h2>
+      <div class="meta">EFFORT S · ALL NUMBERS ALREADY TRACKED</div>
+      <p>Losses are where players quit — unless the loss <strong>argues for a rematch</strong>. Show exactly how close it was and hand over one concrete adjustment. "You lost" ends a session; "SERPENS survived on 3 health" starts one. The rage-quit and the one-more-run are the same emotion, aimed.</p>
+    </div>
+    <div class="phone"><div class="screen batt st">
+      <div class="gold-title" style="font-size:20px; color:#e66a6a; text-shadow:0 0 14px rgba(230,106,106,.5); margin-top:8px;">THE NIGHT HELD</div>
+      <div class="sub-i">the beasts keep the sky — for now</div>
+      <div class="panelbox" style="margin-top:14px;">
+        <div class="bigmiss">SERPENS survived on <b>3 health</b></div>
+        <div class="hpline"><span style="font-size:11px; color:var(--ink-faint);">🌊</span><div class="hpbar"><i></i></div><span style="font-size:11px; color:#ff9a8a; font-family:ui-monospace,Menlo,monospace;">3/48</span></div>
+        <div class="rule"></div>
+        <div class="sub-i" style="font-size:12.5px;">your K sat unplayed — worth <b style="color:var(--gold-bright); font-style:normal;">5</b> the whole last volley</div>
+        <div class="sub-i" style="font-size:12.5px; margin-top:4px;">MOONWARD would have absorbed both strikes</div>
+      </div>
+      <a class="btn" style="border-color:var(--gold);">⚔ AVENGE THE NIGHT<span class="bsub">same sky, new climb</span></a>
+      <div class="caption">a loss that argues for the rematch</div>
+    </div></div>
+  </section>
+
+  <section class="idea">
+    <div class="txt">
+      <h2>6 · The Bestiary</h2>
+      <div class="meta">EFFORT M · BEAST ART + CONSTELLATIONS ALREADY IN THE CODE</div>
+      <p>Every beast felled lights its constellation <strong>permanently</strong> in a night-sky album: kill counts, a lore line, the sky it haunts. Unfelled beasts hang dark. Collection pressure is the quietest retention force in games — nobody leaves an album two cards short. Elite variants later give the album a second lap.</p>
+    </div>
+    <div class="phone"><div class="screen batt">
+      <div class="st gold-title" style="font-size:16px;">THE BESTIARY</div>
+      <div class="st sub-i">seven of ten constellations burn</div>
+      <div class="bgrid">
+        <div class="bcard lit"><div class="cons">🦊</div><div class="nm">VULPES</div><div class="kc">×12</div></div>
+        <div class="bcard lit"><div class="cons">🌊</div><div class="nm">SERPENS</div><div class="kc">×8</div></div>
+        <div class="bcard lit"><div class="cons">🦉</div><div class="nm">NOCTUA</div><div class="kc">×9</div></div>
+        <div class="bcard lit"><div class="cons">🐗</div><div class="nm">APER</div><div class="kc">×6</div></div>
+        <div class="bcard lit"><div class="cons">🦌</div><div class="nm">CERVUS</div><div class="kc">×4</div></div>
+        <div class="bcard lit"><div class="cons">🐻</div><div class="nm">URSA</div><div class="kc">×3</div></div>
+        <div class="bcard lit"><div class="cons">🦅</div><div class="nm">AQUILA</div><div class="kc">×2</div></div>
+        <div class="bcard dark"><div class="cons">🐉</div><div class="nm">???</div><div class="kc">act iii</div></div>
+        <div class="bcard dark"><div class="cons">🕷</div><div class="nm">???</div><div class="kc">act iv</div></div>
+      </div>
+      <div class="caption">two dark cards — the whole reason for the next campaign</div>
+    </div></div>
+  </section>
+
+  <div class="loop-h">— THE LONG ARC · weeks and months —</div>
+
+  <section class="idea">
+    <div class="txt">
+      <h2>7 · The Zodiac Wheel</h2>
+      <div class="meta">EFFORT S · <b>PER-SIGN CLEARS ALREADY TRACKED</b> — JUST NEVER SHOWN</div>
+      <p>The code already counts campaign clears per birth sign (<i>sign-born, wheel-walker, grand-zodiac</i> achievements exist!). Surface it: a twelve-segment wheel on the profile that fills as signs are cleared. "10 of 12" is a compulsion the game computes today and shows nowhere. Each sign bends the climb differently, so the wheel is genuinely twelve different campaigns.</p>
+    </div>
+    <div class="phone"><div class="screen st">
+      <div class="gold-title" style="font-size:16px;">THE WHEEL OF SIGNS</div>
+      <div class="sub-i">ten signs cleared · two nights remain</div>
+      <div class="wheelbox">
+        <svg id="wheel" width="230" height="230" viewBox="-115 -115 230 230" style="margin:8px 0 2px;"></svg>
+      </div>
+      <div class="sub-i" style="color:var(--gold-bright);">♏ SCORPIO and ♓ PISCES still hold their skies</div>
+      <a class="btn" style="width:82%; margin:10px auto 0;">BEGIN THE SCORPIO CLIMB</a>
+      <div class="caption">the profile wheel — grand-zodiac two clears away</div>
+    </div></div>
+  </section>
+
+  <section class="idea">
+    <div class="txt">
+      <h2>8 · Named Tiers &amp; Seasons</h2>
+      <div class="meta">EFFORT M · RATING ALREADY EXISTS ("RISING STAR" IS A BARE NUMBER TODAY)</div>
+      <p>The rating becomes a ladder with names and <strong>promotion ceremonies</strong> — the number gets a costume and a next rung. Seasons end with a soft reset (compress toward the middle, never zero) plus a keepsake border, so there is always a climb and never a wipeout. Pairs with the zodiac-season calendar already sketched in the monetization plan.</p>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="st gold-title" style="font-size:15px;">SEASON OF VIRGO · 9 DAYS LEFT</div>
+      <div style="margin-top:8px;">
+        <div class="tier dim"><span class="g">☄</span><span class="tn">COMET-CROWNED</span><span class="tr">2000+</span></div>
+        <div class="tier dim"><span class="g">🌙</span><span class="tn">MOON-TOUCHED</span><span class="tr">1600</span></div>
+        <div class="tier you"><span class="g">✶</span><span class="tn">STARWEAVER · <i>you</i></span><span class="tr">1284</span></div>
+        <div class="tier"><span class="g">✦</span><span class="tn">RISING STAR</span><span class="tr">1000</span></div>
+        <div class="tier"><span class="g">🕯</span><span class="tn">EMBER</span><span class="tr">0</span></div>
+      </div>
+      <div class="promo">
+        <div class="gold-title" style="font-size:13px;">PROMOTION · STARWEAVER</div>
+        <div class="sub-i">316 below MOON-TOUCHED · season keepsake secured</div>
+      </div>
+      <div class="caption">the same number, wearing a ladder</div>
+    </div></div>
+  </section>
+
+  <div class="loop-h">— THE SOCIAL LOOP · friends drag friends back —</div>
+
+  <section class="idea">
+    <div class="txt">
+      <h2>9 · "Beat My Sky"</h2>
+      <div class="meta">EFFORT M · RUNS ARE SEEDED + FRIEND LINKS ALREADY IN SSNET</div>
+      <p>Any finished run becomes a challenge: the link carries the seed, so a friend faces the <strong>exact same sky</strong> — same boards, same sigil offers — chasing your score. Asynchronous, so no scheduling; personal, so it lands harder than a leaderboard. Every proud run converts into an invitation, and every invitation is a session for two.</p>
+    </div>
+    <div class="phone"><div class="screen batt st">
+      <div class="chcard">
+        <div class="sub-i" style="letter-spacing:2px; font-style:normal; font-size:10px; color:#9fc8ff;">A CHALLENGE RIDES THE NIGHT</div>
+        <div class="gold-title" style="font-size:17px; margin:8px 0 2px;">WYATT wove 719</div>
+        <div class="sub-i">under this exact sky · five beasts, then the Star Eater</div>
+        <div class="rule"></div>
+        <div style="font-size:12.5px; color:var(--ink-dim);">same boards · same sigils · same beasts<br>only the weaver changes</div>
+        <a class="btn" style="border-color:var(--rare); margin-top:12px;">⚔ TAKE THE SKY</a>
+        <div class="sub-i" style="font-size:10.5px;">3 friends have tried · best 671</div>
+      </div>
+      <div class="caption">what the friend opens — your ghost written into their night</div>
+    </div></div>
+  </section>
+
+  <section class="idea">
+    <div class="txt">
+      <h2>10 · The Sky Calls Back</h2>
+      <div class="meta">EFFORT M · <b>THE ONLY IDEA NEEDING A NEW TESTFLIGHT BUILD</b> (push in the shell)</div>
+      <p>Local notifications from the shell: streak-in-peril at the player's usual hour, a friend toppling your daily score, a new sign-season opening. Written in the game's voice — a summons, never a nag. Capped, quiet-hours aware, and every one deep-links straight to its screen. Even the simplest daily reminder measurably moves DAU; ours can be <strong>beautiful</strong>.</p>
+    </div>
+    <div class="phone"><div class="lockscr">
+      <div class="clock"><div class="t">9:41</div><div class="d">Thursday, August 20</div></div>
+      <div style="height:14px"></div>
+      <div class="notif"><div class="icon">✶</div><div class="nb"><div class="nt">STARSPELL</div><div class="nx">Your lantern gutters — the 14th night ends in 3 hours. 🔥</div></div><div class="when">now</div></div>
+      <div class="notif"><div class="icon">✶</div><div class="nb"><div class="nt">STARSPELL</div><div class="nx">Skylar wove 734 under tonight's sky. Your 719 has been passed.</div></div><div class="when">2h</div></div>
+      <div class="notif"><div class="icon">✶</div><div class="nb"><div class="nt">STARSPELL</div><div class="nx">The Season of Libra begins — a new sky, a fresh climb. ⚖</div></div><div class="when">1d</div></div>
+      <div class="caption" style="color:#8a8db0;">the lock screen — a summons, never a nag</div>
+    </div></div>
+  </section>
+
+  <div class="tldr" style="margin-top:60px;">
+    <h3>✦ THE BUILD ORDER I'D PICK</h3>
+    <p><b>Week one:</b> Streak Lantern + Share Card + Tomorrow-Teased — one connected daily package, almost all plumbing exists. <b>Then:</b> the Sigil Drip (the "losing still progresses" engine) and the Defeat Margin screen. <b>Then:</b> Zodiac Wheel (a day's work for a month-scale goal), Bestiary, Beat-My-Sky. <b>With the next shell build:</b> notifications. Tiers &amp; seasons last — they want the zodiac season calendar decided first.</p>
+  </div>
+
+  <footer>STARSPELL · Corkscrew Games · mockups drawn by Claude for Wyatt's review · 2026-08-20</footer>
+</div>
+
+<script>
+(function () {
+  var svg = document.getElementById('wheel');
+  var NS = 'http://www.w3.org/2000/svg';
+  var glyphs = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+  var cleared = [1,1,1,1,1,1,1,0,1,1,1,0];   // scorpio (7) + pisces (11) dark
+  var R = 106, r = 64;
+  for (var i = 0; i < 12; i++) {
+    var a0 = (i * 30 - 90 - 14) * Math.PI / 180, a1 = (i * 30 - 90 + 14) * Math.PI / 180;
+    var p = document.createElementNS(NS, 'path');
+    var d = 'M ' + (r * Math.cos(a0)).toFixed(1) + ' ' + (r * Math.sin(a0)).toFixed(1) +
+      ' A ' + r + ' ' + r + ' 0 0 1 ' + (r * Math.cos(a1)).toFixed(1) + ' ' + (r * Math.sin(a1)).toFixed(1) +
+      ' L ' + (R * Math.cos(a1)).toFixed(1) + ' ' + (R * Math.sin(a1)).toFixed(1) +
+      ' A ' + R + ' ' + R + ' 0 0 0 ' + (R * Math.cos(a0)).toFixed(1) + ' ' + (R * Math.sin(a0)).toFixed(1) + ' Z';
+    p.setAttribute('d', d);
+    p.setAttribute('fill', cleared[i] ? 'rgba(215,180,92,.28)' : 'rgba(30,36,70,.6)');
+    p.setAttribute('stroke', cleared[i] ? '#d7b45c' : '#2a3355');
+    p.setAttribute('stroke-width', '1.2');
+    svg.appendChild(p);
+    var mid = (i * 30 - 90) * Math.PI / 180, tR = (R + r) / 2;
+    var t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', (tR * Math.cos(mid)).toFixed(1));
+    t.setAttribute('y', (tR * Math.sin(mid) + 6).toFixed(1));
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-size', '17');
+    t.setAttribute('fill', cleared[i] ? '#ffe9a8' : '#3a4066');
+    t.textContent = glyphs[i];
+    svg.appendChild(t);
+  }
+  var c = document.createElementNS(NS, 'text');
+  c.setAttribute('x', 0); c.setAttribute('y', 2); c.setAttribute('text-anchor', 'middle');
+  c.setAttribute('font-size', '15'); c.setAttribute('fill', '#ffe9a8');
+  c.setAttribute('font-family', 'Georgia, serif'); c.setAttribute('letter-spacing', '1');
+  c.textContent = '10 / 12';
+  var c2 = document.createElementNS(NS, 'text');
+  c2.setAttribute('x', 0); c2.setAttribute('y', 20); c2.setAttribute('text-anchor', 'middle');
+  c2.setAttribute('font-size', '9'); c2.setAttribute('fill', '#8a94c4');
+  c2.setAttribute('font-family', 'Georgia, serif'); c2.setAttribute('font-style', 'italic');
+  c2.textContent = 'grand zodiac';
+  svg.appendChild(c); svg.appendChild(c2);
+})();
+</script>
+
+</body>
+</html>
